@@ -24,10 +24,18 @@ data:
 
 verifier:
   max_seq_len: 256
-  nli_batch_size: 16
-  embed_batch_size: 32
-  classifier: "logreg"                # "logreg" or "hgb"
+  nli_batch_size: 32
+  embed_batch_size: 64
+  classifier: "auto"                  # "auto", "logreg", "hgb", or "gb"
   default_threshold: 0.5
+  triage_low_target_npv: 0.97
+  triage_high_target_prec: 0.97
+  pgd_eps: 0.15
+  pgd_steps: 7
+  pgd_alpha: 0.04
+  max_context_nli_pairs: 6
+  max_answer_sentences: 5
+  sanitize_inputs: true
 
 evaluation:
   bootstrap_resamples: 500            # for CI estimates, kept small for CPU
