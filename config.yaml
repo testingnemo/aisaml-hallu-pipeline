@@ -15,7 +15,7 @@ data:
   max_rows_per_source: 2000           # cap for CPU-friendly runs
   val_size: 0.15
   test_size: 0.15
-  adversarial_rows_target: 220        # within the required 150-300 range
+  adversarial_rows_target: 240        # 120 unique facts x 2 labels (within 150-300 range)
   attack_families:
     - false_premise
     - context_poisoning
