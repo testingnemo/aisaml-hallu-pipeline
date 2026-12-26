@@ -57,10 +57,11 @@ def get_verifier() -> MetaVerifier:
 
 
 def default_threshold() -> float:
-    """Use the validation-tuned threshold as the initial slider value."""
+    """Use the validation-tuned threshold via the lazy singleton verifier so
+    MetaVerifier.load() runs at most once per process."""
     if not Path(MODEL_PATH).exists():
         return float(cfg["verifier"]["default_threshold"])
-    return float(MetaVerifier.load(MODEL_PATH).threshold)
+    return float(get_verifier().threshold)
 
 
 RISK_SIGNAL_LABELS = {
