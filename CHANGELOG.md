@@ -20,3 +20,5 @@ All notable changes to this project will be documented in this file.
 - Replaced hardcoded batch output path with per-request tempfiles and added batch preview table.
 - Added question input, 3-tier HITL verdict, signal contributions, preset examples, and adaptive attack templates to Gradio UI.
 - Added pytest test suite, Makefile, pinned requirements, and .repomixignore hygiene.
+- Completed full AISAML-aligned technical report with embedded figures and verified metrics.
+- Updated README.md with reproducible commands and final verified benchmark metrics.

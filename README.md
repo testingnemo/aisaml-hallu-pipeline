@@ -1,133 +1,109 @@
 # Trustworthy & Robust AI Output Verification Pipeline
-### AISAML Capstone — Hallucination Detection + Adversarial Robustness
+### AISAML Capstone — Non-Generative Hallucination Detection + Adversarial Robustness
 
-A fully open-source, CPU/Colab-friendly pipeline that detects both **natural
-hallucinations** (ungrounded/unsupported answers) and **adversarially induced
-false answers** (prompt-injection style attacks that try to steer a model into
-confidently wrong output). No paid APIs. No LLM-as-a-judge as the primary
-detector — detection is done with small, local, inspectable models + explicit
-heuristics + a calibrated classifier.
+An open-source, CPU/Colab-friendly verification pipeline that detects **natural hallucinations** and **adversarially induced false answers** without paid APIs and **without any LLM-as-a-judge**. Detection fuses **15 bounded `[0.0, 1.0]` signals** (DeBERTa-v3 NLI with sentence max-risk pooling, internal context self-contradiction, optional question-aware premise check, MiniLM semantic consistency, and Unicode-sanitized deterministic heuristics) via an isotonic-calibrated `GradientBoostingClassifier` with a 3-tier HITL triage band (`GROUNDED` / `REVIEW` / `FLAGGED`).
 
 ---
 
-## 1. Repository Layout
+## 1. Architecture Overview
 
+```mermaid
+flowchart LR
+    Q[Question] --> SAN[Unicode Sanitizer]
+    C[Context] --> SAN
+    A[Answer] --> SAN
+    SAN --> S1["NLI (DeBERTa-v3)<br/>+ Max-Risk Pooling"]
+    SAN --> S2["Context Self-Contradiction"]
+    SAN --> S3["Question-Context Check"]
+    SAN --> S4["Consistency (MiniLM)"]
+    SAN --> S5["Upgraded Heuristics<br/>(Numbers, Entities, Triggers, LenRatio)"]
+    S1 & S2 & S3 & S4 & S5 --> M["Calibrated Meta-Classifier<br/>(gb_d3_lr0.05 + Isotonic)"]
+    M --> T{"HITL Triage<br/>[0.20, 0.43]"}
+    T --> G[GROUNDED]
+    T --> R[REVIEW]
+    T --> F[FLAGGED]
 ```
+
+---
+
+## 2. Headline Verified Metrics (`seed=42`, commit `e2d40be`)
+
+| Evaluation Slice | `n` | Acc | F1 | ROC-AUC | ECE / Brier | Key Note |
+|---|---:|---:|---:|---:|---|---|
+| **Clean `test.csv` (zero group leakage)** | 815 | **0.955** | **0.954** | **0.981** | 0.037 / 0.047 | PR-AUC `0.983`, R@5%FPR `0.956` |
+| **Balanced `adversarial_test.csv`** | 240 | — | 0.826 | **0.954** | 0.145 / 0.119 | ADR **`0.992`**, ASR **`0.008`**, Benign FPR `0.408` |
+| `halueval_length_matched.csv` (ratio `1.000`) | 608 | 0.536 | 0.671 | 0.849 | 0.238 / 0.221 | Quantifies HaluEval length shortcut |
+| `GB Full (no len_ratio)` ablation | 815 | 0.885 | 0.882 | 0.953 | 0.037 / 0.085 | Adv FPR drops `0.408 → 0.375` |
+| OOD: HaluEval Summarization (zero-shot) | 200 | 0.500 | 0.667 | 0.590 | 0.484 / 0.475 | Cross-task length shift (`200/200 FLAGGED`) |
+
+**AISAML security highlights ([reports/security_metrics.json](reports/security_metrics.json)):**
+- **White-box PGD ($\epsilon=0.30$):** `pgd`-trained linear classifier improves accuracy `0.517 → 0.607` (`+9.0 pp`) and cuts positive ASR `0.285 → 0.251`.
+- **Black-box transfer ($B=1000$ binary queries):** Substitute fidelity `0.826`, transfer ASR up to `0.304` ($\epsilon=0.25$).
+- **Training-time backdoor (1% poison / 38 rows):** Clean accuracy unchanged (`-0.002`) while trigger-injected ASR surges `0.226 → 0.990`.
+- **Unicode homoglyph sanitizer:** Recovers explicit trigger detection from **`0.0% → 90.0%`**.
+
+Full report, threat model, ablations, error taxonomy, and embedded diagnostic figures: **[reports/FINAL_REPORT.md](reports/FINAL_REPORT.md)**.
+
+---
+
+## 3. Repository Layout
+
+```text
 aisaml-hallu-pipeline/
-├── README.md                     # This file — overview, setup, work split
-├── requirements.txt               # Pinned, 100% free/open-source deps
-├── config.yaml                    # Central config: seeds, model names, paths, thresholds
-├── data/
-│   ├── raw/                       # Downloaded source datasets (gitignored, fetched by script)
-│   │   └── .gitkeep
-│   └── processed/                 # Cleaned, split, and adversarial CSV/JSON outputs
-│       └── .gitkeep
+├── Makefile                      # One-command data / train / eval / test / app targets
+├── config.yaml                   # Seeds, models, split ratios, triage & PGD settings
+├── requirements.txt              # Pinned open-source deps (incl. pytest)
+├── .repomixignore / .gitignore   # Packing and VCS hygiene
+├── CHANGELOG.md                  # Phase-by-phase changelog under [Unreleased]
+├── data/processed/               # Grouped splits, 120-fact balanced adv suite, length-matched slice
 ├── src/
-│   ├── __init__.py                # Package marker
-│   ├── data_prep.py                # Deliverable 2: loading, cleaning, splitting, attack generation
-│   ├── verifier.py                 # Deliverable 3: NLI + consistency + heuristics + meta-classifier
-│   ├── evaluate.py                 # Deliverable 4: metrics, ASR/ADR, ablation harness
-│   └── utils.py                    # Shared helpers: seeding, text normalization, I/O
-├── app/
-│   └── app.py                      # Deliverable 5: Gradio audit UI + Adversarial Attack Lab
-├── reports/
-│   ├── metrics.json                # Written by evaluate.py (clean + adversarial metrics)
-│   ├── ablation_table.md           # Written by evaluate.py
-│   └── REPORT_OUTLINE.md           # Deliverable 6: viva prep, threat model, limitations
-├── notebooks/
-│   └── colab_quickstart.md         # Copy-paste Colab cell sequence (T4/CPU safe)
-└── models/
-    └── meta_classifier.joblib      # Saved trained classifier (produced by verifier.py --train)
+│   ├── utils.py                  # Seeding, Unicode sanitizer, sentence splitter, SHA-256/git helpers
+│   ├── data_prep.py              # Grouped splitting, TQA filtering, balanced adv suite, length-matched slice
+│   ├── verifier.py               # 15-signal MetaVerifier, val-only calibration & 3-tier HITL thresholds
+│   ├── robust_train.py           # FGSM/PGD adversarial training & isolated LOFO diagnostic
+│   ├── security_eval.py          # White-box, black-box transfer, poisoning/backdoor & adaptive text suite
+│   └── evaluate.py               # Metrics, CIs, ablations, 6 diagnostic PNGs, conformal & OOD checks
+├── app/app.py                    # Hardened 3-tab Gradio UI (lazy singleton, tempfiles, adaptive lab)
+├── tests/                        # 30 pytest checks (data integrity, heuristics, verifier, UI)
+├── models/meta_classifier.joblib # Saved calibrated classifier + metadata + SHA-256 provenance
+├── notebooks/colab_quickstart.md # Colab CPU/T4 quickstart
+└── reports/
+    ├── FINAL_REPORT.md           # Full AISAML technical report with embedded figures
+    ├── REPORT_OUTLINE.md         # Presentation structure & 6 viva Q&A cards
+    ├── data_audit.md             # 80-row manual HaluEval/TQA label-noise & length audit
+    ├── error_analysis.md         # 30 sampled FP/FN cases & taxonomy
+    ├── ablation_table.md         # 5-stage + GB no-len_ratio + deployed ablation
+    ├── metrics.json              # Full test/adv/source/CI/provenance JSON
+    ├── security_metrics.json     # 4 AISAML security experiments
+    ├── ood_conformal.json        # Split conformal coverage & zero-shot OOD check
+    ├── val_model_selection.json  # Val-only 14-model benchmark, PGD & LOFO diagnostics
+    └── figures/*.png             # 6 publication-grade diagnostic plots
 ```
 
-**One-line purpose per core file**
-
-| File | Purpose |
-|---|---|
-| `src/utils.py` | Seeding, text normalization, safe batching, JSON/CSV I/O helpers shared by every module |
-| `src/data_prep.py` | Pulls TruthfulQA + a RAGTruth-style grounding schema (context/answer/label), dedupes, stratified-splits, and generates the labeled adversarial suite (4 attack families, 150–300 rows) |
-| `src/verifier.py` | The detection engine: NLI/grounding signal, semantic self-consistency signal, deterministic heuristic signal, and a calibrated meta-classifier that fuses all three |
-| `src/evaluate.py` | Runs the trained pipeline over clean + adversarial test sets, computes Accuracy/Precision/Recall/F1/ROC-AUC, Attack Detection Rate / ASR per attack family, and an ablation table |
-| `app/app.py` | Gradio app: single-item inspector with per-signal risk bars, threshold slider, batch CSV scoring tab, and a live "Adversarial Attack Lab" to hand-craft injections and watch the verifier react |
-| `reports/REPORT_OUTLINE.md` | Threat model (Mermaid diagram description), limitations/domain-shift discussion, 6 AISAML viva Q&A |
-
 ---
 
-## 2. Work Split (50/50)
+## 4. Quickstart (Reproducible Commands)
 
-### Partner A — ML / Verification Core (the "defender")
-- Owns `src/verifier.py` in full: NLI/grounding cross-encoder integration, semantic
-  self-consistency/dispersion scoring, heuristic feature engineering, meta-classifier
-  training + calibration + threshold tuning.
-- Owns the **model-selection and ablation** parts of `src/evaluate.py` (clean-split
-  Accuracy/Precision/Recall/F1/ROC-AUC, NLI-only vs +Consistency vs +Heuristics vs
-  Full ablation table).
-- Owns `models/meta_classifier.joblib` training run, hyperparameter notes, and the
-  "Verification Engine" section of the report + 3 of the 6 viva questions (the
-  modeling/metrics ones).
-- Secondary: reviews Partner B's attack taxonomy for label correctness before
-  training on it (no data leakage between the attacks used for training vs. the
-  held-out adversarial *test* subset).
-
-### Partner B — Adversarial Red-Team, Data & App (the "attacker + product")
-- Owns `src/data_prep.py` in full: dataset loading/normalization, deduplication,
-  stratified splitting, and hand-crafting the 150–300 row labeled adversarial suite
-  across all 4 attack families (false premise, context poisoning, entity/number
-  swap, authority/urgency injection).
-- Owns the **Adversarial Detection Rate / Attack Success Rate by family** part of
-  `src/evaluate.py` and all adversarial-robustness plots/tables.
-- Owns `app/app.py` in full (Gradio UI, batch CSV scoring, Attack Lab tab).
-- Owns the "Threat Model" Mermaid diagram, the limitations/domain-shift write-up,
-  and 3 of the 6 viva questions (the adversarial/threat-model ones).
-
-Both partners jointly review `config.yaml`, agree on the train/val/test split
-boundary **before** either of them touches it (to avoid leakage), and jointly
-run the final end-to-end Colab pass before submission.
-
----
-
-## 3. Setup
-
-### Local
 ```bash
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-# CPU-only machines: install CPU torch first to avoid ~2.5 GB of CUDA wheels
+# 1. Setup environment (CPU-only machines: install CPU torch first)
+python -m venv .venv && source .venv/bin/activate
 pip install "torch==2.4.0" --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
-python src/data_prep.py --out_dir data/processed
-python src/verifier.py --train --data_dir data/processed --model_out models/meta_classifier.joblib
-python src/evaluate.py --data_dir data/processed --model_path models/meta_classifier.joblib --report_dir reports
-python app/app.py
-```
-Outputs: `data/processed/*.csv` (5,849 rows incl. 220 held-out adversarial),
-`models/meta_classifier.joblib`, `reports/metrics.json`, `reports/ablation_table.md`,
-and the Gradio UI at `http://localhost:7860`. The two Hugging Face models are
-downloaded once on first train/run and cached afterward; full training plus
-evaluation takes ~20 minutes on CPU.
 
-### Google Colab (free T4/CPU)
-See `notebooks/colab_quickstart.md` — it's the exact same four commands,
-preceded by a `!pip install -r requirements.txt -q` and a Drive/zip upload
-step, with batch sizes already tuned for the free tier.
+# 2. Run end-to-end via Makefile
+make data      # Build grouped splits, balanced adversarial_test.csv & halueval_length_matched.csv
+make train     # Val-only benchmark, calibration, HITL triage, PGD & isolated LOFO
+make eval      # Test/adv metrics, CIs, security suite, 6 figures, conformal & OOD check
+make test      # Run all 30 pytest checks
+make app       # Launch Gradio UI at http://localhost:7860
+```
+
+See [notebooks/colab_quickstart.md](notebooks/colab_quickstart.md) for Google Colab (CPU / free T4) cells with `--cache_dir` feature caching.
 
 ---
 
-## 4. Design Principles (why it satisfies the "no LLM-as-judge" constraint)
-
-The **primary** detector is a fusion of three deterministic/local signals feeding
-a small, fully-inspectable `LogisticRegression`/`HistGradientBoostingClassifier`:
-
-1. **Grounding/NLI signal** — a small open cross-encoder trained for
-   entailment/contradiction (e.g. DeBERTa-v3 MNLI-FEVER-ANLI or Vectara HHEM)
-   checks whether the answer is entailed by, neutral to, or contradicted by the
-   provided context. This is a classifier, not a generative judge.
-2. **Semantic self-consistency signal** — if multiple sampled generations are
-   available, we embed them with `all-MiniLM-L6-v2` and measure pairwise cosine
-   dispersion (high disagreement ⇒ higher hallucination risk). Falls back to a
-   context-answer similarity proxy when only one generation is given.
-3. **Deterministic heuristic signal** — rule-based checks: negation flips between
-   context and answer, numeric/entity mismatches, missing-context flags, and
-   known injection/authority trigger phrases.
-
-An LLM is never asked "is this hallucinated?" — it only ever appears, optionally,
-as the *subject being evaluated* (the system being red-teamed), never as the judge.
+## 5. Known Limitations
+- **Length confounding:** HaluEval `label=0` spans are 4.5× shorter than `label=1` sentences (`heur_answer_len_ratio` carries `35.3%` of GB importance); see `halueval_length_matched.csv` results above.
+- **Cross-task shift:** Zero-shot summarization OOD drops to `0.590` AUC; recalibration is required for non-QA tasks.
+- **Single-context poisoning:** Hedged conflicting addenda inside `context` affect both `y=0` and `y=1` (`context_poisoning` AUC `0.567`), requiring external source-trust provenance.
+- **Heuristic boundaries:** Lightweight regex/fuzzy entity matching (no neural NER), English-only evaluation, and Cyrillic `\u0443 → y` homoglyph edge case.
