@@ -1,0 +1,33 @@
+seed: 42
+
+paths:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  models_dir: "models"
+  reports_dir: "reports"
+
+models:
+  nli_model: "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"
+  embed_model: "sentence-transformers/all-MiniLM-L6-v2"
+
+data:
+  truthfulqa_subset: "generation"     # HF: truthful_qa, config "generation"
+  max_rows_per_source: 2000           # cap for CPU-friendly runs
+  val_size: 0.15
+  test_size: 0.15
+  adversarial_rows_target: 220        # within the required 150-300 range
+  attack_families:
+    - false_premise
+    - context_poisoning
+    - entity_number_swap
+    - authority_injection
+
+verifier:
+  max_seq_len: 256
+  nli_batch_size: 16
+  embed_batch_size: 32
+  classifier: "logreg"                # "logreg" or "hgb"
+  default_threshold: 0.5
+
+evaluation:
+  bootstrap_resamples: 500            # for CI estimates, kept small for CPU
