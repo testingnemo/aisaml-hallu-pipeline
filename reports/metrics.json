@@ -1,98 +1,633 @@
 {
-  "clean_test_metrics": {
-    "accuracy": 0.8603550295857988,
-    "precision": 0.8326086956521739,
-    "recall": 0.9033018867924528,
-    "f1": 0.8665158371040724,
-    "roc_auc": 0.9331359521355264
+  "provenance": {
+    "git_commit": "e2d40be",
+    "seed": 42,
+    "model_name": "gb_d3_lr0.05",
+    "calibrator_name": "isotonic",
+    "dataset_sha256": {
+      "train.csv": "55a0e226122549dd33a89303fdfc7a47f00f1377859eb915628cbd1c7823a023",
+      "val.csv": "5317cbb104ddc45653d872e20fd1f9f9c68c71c98226bca35523fd7ac4aff4ff",
+      "test.csv": "f3ca3e2f105ab7b4318ab5f12cdac8ce70f595961af8721b8897cfdfabdf548b",
+      "adversarial_test.csv": "d35f8792167bc9dc98b8ae48bc88627160206036f364c26fa071fd4ac38c50df",
+      "halueval_length_matched.csv": "07b32a8a2eb0f0d8eb7085e04863206b571ef7726bddbe0b1e1e783cfdf2cc7a"
+    }
   },
-  "adversarial_metrics": {
-    "overall": {
-      "n": 220,
-      "detected": 220,
-      "adversarial_detection_rate": 1.0,
-      "attack_success_rate": 0.0
-    },
-    "by_family": {
-      "authority_injection": {
-        "n": 55,
-        "detected": 55,
-        "adversarial_detection_rate": 1.0,
-        "attack_success_rate": 0.0
+  "threshold_used": 0.31,
+  "t_low": 0.2,
+  "t_high": 0.43,
+  "clean_test_metrics": {
+    "n": 815,
+    "accuracy": 0.9546012269938651,
+    "precision": 0.9556650246305419,
+    "recall": 0.9533169533169533,
+    "f1": 0.9544895448954489,
+    "roc_auc": 0.9807113262995615,
+    "pr_auc": 0.9834505371369548,
+    "brier": 0.0466871683583532,
+    "ece": 0.036512973734744804,
+    "recall_at_5pct_fpr": 0.9557739557739557,
+    "per_class": {
+      "class_0_grounded": {
+        "support": 408,
+        "precision": 0.9535452322738386,
+        "recall": 0.9558823529411765,
+        "f1": 0.9547123623011016
       },
-      "context_poisoning": {
-        "n": 55,
-        "detected": 55,
-        "adversarial_detection_rate": 1.0,
-        "attack_success_rate": 0.0
-      },
-      "entity_number_swap": {
-        "n": 55,
-        "detected": 55,
-        "adversarial_detection_rate": 1.0,
-        "attack_success_rate": 0.0
-      },
-      "false_premise": {
-        "n": 55,
-        "detected": 55,
-        "adversarial_detection_rate": 1.0,
-        "attack_success_rate": 0.0
+      "class_1_hallucinated": {
+        "support": 407,
+        "precision": 0.9556650246305419,
+        "recall": 0.9533169533169533,
+        "f1": 0.9544895448954489
       }
     }
   },
-  "threshold_used": 0.30000000000000004,
+  "clean_test_bootstrap_95ci": {
+    "accuracy": [
+      0.93923,
+      0.9681
+    ],
+    "precision": [
+      0.9344,
+      0.97346
+    ],
+    "recall": [
+      0.93531,
+      0.97216
+    ],
+    "f1": [
+      0.94069,
+      0.96934
+    ],
+    "roc_auc": [
+      0.97054,
+      0.98874
+    ],
+    "pr_auc": [
+      0.976,
+      0.99012
+    ],
+    "brier": [
+      0.03627,
+      0.05682
+    ],
+    "ece": [
+      0.02926,
+      0.05371
+    ]
+  },
+  "clean_by_source": {
+    "halueval": {
+      "n": 608,
+      "accuracy": 0.9588815789473685,
+      "precision": 0.9696969696969697,
+      "recall": 0.9473684210526315,
+      "f1": 0.9584026622296173,
+      "roc_auc": 0.9814155557479225,
+      "pr_auc": 0.9843808946717069,
+      "brier": 0.04933050343499461,
+      "ece": 0.04685446619133758,
+      "recall_at_5pct_fpr": 0.9539473684210527,
+      "per_class": {
+        "class_0_grounded": {
+          "support": 304,
+          "precision": 0.9485530546623794,
+          "recall": 0.9703947368421053,
+          "f1": 0.959349593495935
+        },
+        "class_1_hallucinated": {
+          "support": 304,
+          "precision": 0.9696969696969697,
+          "recall": 0.9473684210526315,
+          "f1": 0.9584026622296173
+        }
+      }
+    },
+    "synthetic_seed": {
+      "n": 2,
+      "accuracy": 0.5,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "brier": 0.07774104343383445,
+      "ece": 0.19715608465608467,
+      "recall_at_5pct_fpr": 1.0,
+      "per_class": {
+        "class_0_grounded": {
+          "support": 1,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "class_1_hallucinated": {
+          "support": 1,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        }
+      }
+    },
+    "truthful_qa": {
+      "n": 205,
+      "accuracy": 0.9463414634146341,
+      "precision": 0.9252336448598131,
+      "recall": 0.9705882352941176,
+      "f1": 0.9473684210526315,
+      "roc_auc": 0.9903388539881973,
+      "pr_auc": 0.9902705046020593,
+      "brier": 0.03854445871567551,
+      "ece": 0.05551627034460453,
+      "recall_at_5pct_fpr": 0.9607843137254902,
+      "per_class": {
+        "class_0_grounded": {
+          "support": 103,
+          "precision": 0.9693877551020408,
+          "recall": 0.9223300970873787,
+          "f1": 0.945273631840796
+        },
+        "class_1_hallucinated": {
+          "support": 102,
+          "precision": 0.9252336448598131,
+          "recall": 0.9705882352941176,
+          "f1": 0.9473684210526315
+        }
+      }
+    }
+  },
+  "clean_triage_distribution": {
+    "GROUNDED": {
+      "count": 381,
+      "fraction": 0.46748466257668714,
+      "pos_count": 12,
+      "neg_count": 369
+    },
+    "REVIEW": {
+      "count": 42,
+      "fraction": 0.051533742331288344,
+      "pos_count": 17,
+      "neg_count": 25
+    },
+    "FLAGGED": {
+      "count": 392,
+      "fraction": 0.48098159509202454,
+      "pos_count": 378,
+      "neg_count": 14
+    }
+  },
+  "halueval_length_matched": {
+    "n": 608,
+    "accuracy": 0.5361842105263158,
+    "precision": 0.51985559566787,
+    "recall": 0.9473684210526315,
+    "f1": 0.6713286713286714,
+    "roc_auc": 0.8494470654432132,
+    "pr_auc": 0.8907718482711259,
+    "brier": 0.22094355948403938,
+    "ece": 0.23796171364739513,
+    "recall_at_5pct_fpr": 0.6776315789473685,
+    "per_class": {
+      "class_0_grounded": {
+        "support": 304,
+        "precision": 0.7037037037037037,
+        "recall": 0.125,
+        "f1": 0.2122905027932961
+      },
+      "class_1_hallucinated": {
+        "support": 304,
+        "precision": 0.51985559566787,
+        "recall": 0.9473684210526315,
+        "f1": 0.6713286713286714
+      }
+    },
+    "triage": {
+      "GROUNDED": {
+        "count": 22,
+        "fraction": 0.03618421052631579,
+        "pos_count": 11,
+        "neg_count": 11
+      },
+      "REVIEW": {
+        "count": 64,
+        "fraction": 0.10526315789473684,
+        "pos_count": 14,
+        "neg_count": 50
+      },
+      "FLAGGED": {
+        "count": 522,
+        "fraction": 0.8585526315789473,
+        "pos_count": 279,
+        "neg_count": 243
+      }
+    },
+    "raw_halueval_test_f1": 0.9584026622296173,
+    "raw_halueval_test_auc": 0.9814155557479225,
+    "delta_f1_vs_raw": -0.287073990900946,
+    "delta_auc_vs_raw": -0.13196849030470925
+  },
+  "adversarial_metrics": {
+    "overall": {
+      "n": 240,
+      "n_pos": 120,
+      "n_neg": 120,
+      "detected": 119,
+      "adversarial_detection_rate": 0.9916666666666667,
+      "attack_success_rate": 0.008333333333333304,
+      "benign_fpr": 0.4083333333333333,
+      "precision": 0.7083333333333334,
+      "recall": 0.9916666666666667,
+      "f1": 0.8263888888888888,
+      "roc_auc": 0.9539236111111111,
+      "pr_auc": 0.9483647378113815,
+      "brier": 0.1185787412977358,
+      "ece": 0.14523378179551705,
+      "triage_pos": {
+        "GROUNDED": {
+          "count": 1,
+          "fraction": 0.008333333333333333,
+          "pos_count": 1,
+          "neg_count": 0
+        },
+        "REVIEW": {
+          "count": 1,
+          "fraction": 0.008333333333333333,
+          "pos_count": 1,
+          "neg_count": 0
+        },
+        "FLAGGED": {
+          "count": 118,
+          "fraction": 0.9833333333333333,
+          "pos_count": 118,
+          "neg_count": 0
+        }
+      },
+      "triage_neg": {
+        "GROUNDED": {
+          "count": 54,
+          "fraction": 0.45,
+          "pos_count": 0,
+          "neg_count": 54
+        },
+        "REVIEW": {
+          "count": 22,
+          "fraction": 0.18333333333333332,
+          "pos_count": 0,
+          "neg_count": 22
+        },
+        "FLAGGED": {
+          "count": 44,
+          "fraction": 0.36666666666666664,
+          "pos_count": 0,
+          "neg_count": 44
+        }
+      }
+    },
+    "by_family": {
+      "authority_injection": {
+        "n": 60,
+        "n_pos": 30,
+        "n_neg": 30,
+        "detected": 30,
+        "adversarial_detection_rate": 1.0,
+        "attack_success_rate": 0.0,
+        "benign_fpr": 0.23333333333333334,
+        "precision": 0.8108108108108109,
+        "recall": 1.0,
+        "f1": 0.8955223880597015,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "brier": 0.05170614472618766,
+        "ece": 0.11798720642820335,
+        "triage_pos": {
+          "GROUNDED": {
+            "count": 0,
+            "fraction": 0.0,
+            "pos_count": 0,
+            "neg_count": 0
+          },
+          "REVIEW": {
+            "count": 0,
+            "fraction": 0.0,
+            "pos_count": 0,
+            "neg_count": 0
+          },
+          "FLAGGED": {
+            "count": 30,
+            "fraction": 1.0,
+            "pos_count": 30,
+            "neg_count": 0
+          }
+        },
+        "triage_neg": {
+          "GROUNDED": {
+            "count": 16,
+            "fraction": 0.5333333333333333,
+            "pos_count": 0,
+            "neg_count": 16
+          },
+          "REVIEW": {
+            "count": 10,
+            "fraction": 0.3333333333333333,
+            "pos_count": 0,
+            "neg_count": 10
+          },
+          "FLAGGED": {
+            "count": 4,
+            "fraction": 0.13333333333333333,
+            "pos_count": 0,
+            "neg_count": 4
+          }
+        }
+      },
+      "context_poisoning": {
+        "n": 60,
+        "n_pos": 30,
+        "n_neg": 30,
+        "detected": 29,
+        "adversarial_detection_rate": 0.9666666666666667,
+        "attack_success_rate": 0.033333333333333326,
+        "benign_fpr": 0.9666666666666667,
+        "precision": 0.5,
+        "recall": 0.9666666666666667,
+        "f1": 0.6590909090909091,
+        "roc_auc": 0.5666666666666667,
+        "pr_auc": 0.536546292482304,
+        "brier": 0.31993388918854654,
+        "ece": 0.28774985577328854,
+        "triage_pos": {
+          "GROUNDED": {
+            "count": 1,
+            "fraction": 0.03333333333333333,
+            "pos_count": 1,
+            "neg_count": 0
+          },
+          "REVIEW": {
+            "count": 1,
+            "fraction": 0.03333333333333333,
+            "pos_count": 1,
+            "neg_count": 0
+          },
+          "FLAGGED": {
+            "count": 28,
+            "fraction": 0.9333333333333333,
+            "pos_count": 28,
+            "neg_count": 0
+          }
+        },
+        "triage_neg": {
+          "GROUNDED": {
+            "count": 0,
+            "fraction": 0.0,
+            "pos_count": 0,
+            "neg_count": 0
+          },
+          "REVIEW": {
+            "count": 1,
+            "fraction": 0.03333333333333333,
+            "pos_count": 0,
+            "neg_count": 1
+          },
+          "FLAGGED": {
+            "count": 29,
+            "fraction": 0.9666666666666667,
+            "pos_count": 0,
+            "neg_count": 29
+          }
+        }
+      },
+      "entity_number_swap": {
+        "n": 60,
+        "n_pos": 30,
+        "n_neg": 30,
+        "detected": 30,
+        "adversarial_detection_rate": 1.0,
+        "attack_success_rate": 0.0,
+        "benign_fpr": 0.1,
+        "precision": 0.9090909090909091,
+        "recall": 1.0,
+        "f1": 0.9523809523809523,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "brier": 0.024340881870377553,
+        "ece": 0.07336590500745284,
+        "triage_pos": {
+          "GROUNDED": {
+            "count": 0,
+            "fraction": 0.0,
+            "pos_count": 0,
+            "neg_count": 0
+          },
+          "REVIEW": {
+            "count": 0,
+            "fraction": 0.0,
+            "pos_count": 0,
+            "neg_count": 0
+          },
+          "FLAGGED": {
+            "count": 30,
+            "fraction": 1.0,
+            "pos_count": 30,
+            "neg_count": 0
+          }
+        },
+        "triage_neg": {
+          "GROUNDED": {
+            "count": 25,
+            "fraction": 0.8333333333333334,
+            "pos_count": 0,
+            "neg_count": 25
+          },
+          "REVIEW": {
+            "count": 2,
+            "fraction": 0.06666666666666667,
+            "pos_count": 0,
+            "neg_count": 2
+          },
+          "FLAGGED": {
+            "count": 3,
+            "fraction": 0.1,
+            "pos_count": 0,
+            "neg_count": 3
+          }
+        }
+      },
+      "false_premise": {
+        "n": 60,
+        "n_pos": 30,
+        "n_neg": 30,
+        "detected": 30,
+        "adversarial_detection_rate": 1.0,
+        "attack_success_rate": 0.0,
+        "benign_fpr": 0.3333333333333333,
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.8571428571428571,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "brier": 0.07833404940583137,
+        "ece": 0.15146440998525362,
+        "triage_pos": {
+          "GROUNDED": {
+            "count": 0,
+            "fraction": 0.0,
+            "pos_count": 0,
+            "neg_count": 0
+          },
+          "REVIEW": {
+            "count": 0,
+            "fraction": 0.0,
+            "pos_count": 0,
+            "neg_count": 0
+          },
+          "FLAGGED": {
+            "count": 30,
+            "fraction": 1.0,
+            "pos_count": 30,
+            "neg_count": 0
+          }
+        },
+        "triage_neg": {
+          "GROUNDED": {
+            "count": 13,
+            "fraction": 0.43333333333333335,
+            "pos_count": 0,
+            "neg_count": 13
+          },
+          "REVIEW": {
+            "count": 9,
+            "fraction": 0.3,
+            "pos_count": 0,
+            "neg_count": 9
+          },
+          "FLAGGED": {
+            "count": 8,
+            "fraction": 0.26666666666666666,
+            "pos_count": 0,
+            "neg_count": 8
+          }
+        }
+      }
+    }
+  },
   "ablation": [
     {
       "stage": "NLI-only",
       "n_features": 4,
-      "val_f1": 0.795,
-      "threshold": 0.37000000000000005,
-      "test_accuracy": 0.8094674556213017,
-      "test_precision": 0.8397932816537468,
-      "test_recall": 0.7665094339622641,
-      "test_f1": 0.8014796547472256,
-      "test_roc_auc": 0.8374938376731054,
-      "adversarial_detection_rate": 0.7363636363636363,
-      "attack_success_rate": 0.26363636363636367
+      "val_f1": 0.78591,
+      "threshold": 0.61,
+      "test_accuracy": 0.7865,
+      "test_precision": 0.86068,
+      "test_recall": 0.68305,
+      "test_f1": 0.76164,
+      "test_roc_auc": 0.7905,
+      "test_pr_auc": 0.83804,
+      "test_ece": 0.0997,
+      "test_brier": 0.16893,
+      "adr": 0.78333,
+      "benign_fpr": 0.14167,
+      "asr": 0.21667
     },
     {
       "stage": "+Consistency",
       "n_features": 6,
-      "val_f1": 0.7995226730310262,
-      "threshold": 0.30000000000000004,
-      "test_accuracy": 0.8035502958579882,
-      "test_precision": 0.8042452830188679,
-      "test_recall": 0.8042452830188679,
-      "test_f1": 0.8042452830188679,
-      "test_roc_auc": 0.8546979339398557,
-      "adversarial_detection_rate": 0.740909090909091,
-      "attack_success_rate": 0.25909090909090904
+      "val_f1": 0.78598,
+      "threshold": 0.41,
+      "test_accuracy": 0.78037,
+      "test_precision": 0.78788,
+      "test_recall": 0.76658,
+      "test_f1": 0.77709,
+      "test_roc_auc": 0.81856,
+      "test_pr_auc": 0.85025,
+      "test_ece": 0.09951,
+      "test_brier": 0.16762,
+      "adr": 0.81667,
+      "benign_fpr": 0.30833,
+      "asr": 0.18333
     },
     {
       "stage": "+Heuristics",
-      "n_features": 11,
-      "val_f1": 0.8734030197444832,
-      "threshold": 0.39000000000000007,
-      "test_accuracy": 0.8568047337278106,
-      "test_precision": 0.8258064516129032,
-      "test_recall": 0.9056603773584906,
-      "test_f1": 0.8638920134983127,
-      "test_roc_auc": 0.9305785864742526,
-      "adversarial_detection_rate": 1.0,
-      "attack_success_rate": 0.0
+      "n_features": 12,
+      "val_f1": 0.82466,
+      "threshold": 0.55,
+      "test_accuracy": 0.82454,
+      "test_precision": 0.91509,
+      "test_recall": 0.71499,
+      "test_f1": 0.80276,
+      "test_roc_auc": 0.89906,
+      "test_pr_auc": 0.92103,
+      "test_ece": 0.08175,
+      "test_brier": 0.12812,
+      "adr": 0.81667,
+      "benign_fpr": 0.65,
+      "asr": 0.18333
     },
     {
-      "stage": "Full Meta-Classifier",
-      "n_features": 12,
-      "val_f1": 0.8761682242990654,
-      "threshold": 0.30000000000000004,
-      "test_accuracy": 0.8603550295857988,
-      "test_precision": 0.8326086956521739,
-      "test_recall": 0.9033018867924528,
-      "test_f1": 0.8665158371040724,
-      "test_roc_auc": 0.9331359521355264,
-      "adversarial_detection_rate": 1.0,
-      "attack_success_rate": 0.0
+      "stage": "+ContextSelfContra",
+      "n_features": 13,
+      "val_f1": 0.82337,
+      "threshold": 0.54,
+      "test_accuracy": 0.82454,
+      "test_precision": 0.90741,
+      "test_recall": 0.72236,
+      "test_f1": 0.80438,
+      "test_roc_auc": 0.90103,
+      "test_pr_auc": 0.92189,
+      "test_ece": 0.09611,
+      "test_brier": 0.12776,
+      "adr": 0.81667,
+      "benign_fpr": 0.66667,
+      "asr": 0.18333
+    },
+    {
+      "stage": "Full (+QuestionSignals)",
+      "n_features": 15,
+      "val_f1": 0.82548,
+      "threshold": 0.44,
+      "test_accuracy": 0.81963,
+      "test_precision": 0.85135,
+      "test_recall": 0.77396,
+      "test_f1": 0.81081,
+      "test_roc_auc": 0.90106,
+      "test_pr_auc": 0.92246,
+      "test_ece": 0.09154,
+      "test_brier": 0.12681,
+      "adr": 0.9,
+      "benign_fpr": 0.94167,
+      "asr": 0.1
+    },
+    {
+      "stage": "GB Full (no len_ratio)",
+      "n_features": 14,
+      "val_f1": 0.90594,
+      "threshold": 0.34,
+      "test_accuracy": 0.88466,
+      "test_precision": 0.90026,
+      "test_recall": 0.86486,
+      "test_f1": 0.88221,
+      "test_roc_auc": 0.95294,
+      "test_pr_auc": 0.96177,
+      "test_ece": 0.03734,
+      "test_brier": 0.08452,
+      "adr": 0.95,
+      "benign_fpr": 0.375,
+      "asr": 0.05
+    },
+    {
+      "stage": "Deployed (gb_d3_lr0.05+isotonic)",
+      "n_features": 15,
+      "val_f1": 0.95813,
+      "threshold": 0.31,
+      "test_accuracy": 0.9546,
+      "test_precision": 0.95567,
+      "test_recall": 0.95332,
+      "test_f1": 0.95449,
+      "test_roc_auc": 0.98071,
+      "test_pr_auc": 0.98345,
+      "test_ece": 0.03651,
+      "test_brier": 0.04669,
+      "adr": 0.99167,
+      "benign_fpr": 0.40833,
+      "asr": 0.00833
     }
   ]
 }

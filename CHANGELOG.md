@@ -12,3 +12,7 @@ All notable changes to this project will be documented in this file.
 - Added internal context-contradiction signal, optional question-aware verification, and max-risk sentence pooling.
 - Retrained and calibrated meta-classifier on leakage-free splits with val-tuned HITL triage thresholds.
 - Added feature-space PGD adversarial training and unseen-attack-family holdout comparison.
+- Updated evaluation suite with per-subgroup metrics, calibration (ECE/Brier), bootstrap CIs, and ASR.
+- Added white-box FGSM/PGD, black-box substitute transferability, poisoning/backdoor, and adaptive text evasion evaluations.
+- Generated evaluation, calibration, robustness, and decision-boundary figures plus FP/FN error analysis.
+- Added optional OOD zero-shot check and split conformal prediction wrapper.

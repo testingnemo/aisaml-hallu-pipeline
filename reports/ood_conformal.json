@@ -1,0 +1,76 @@
+{
+  "split_conformal": {
+    "alpha_0.05": {
+      "target_coverage": 0.95,
+      "q_hat": 0.49714,
+      "empirical_coverage": 0.9386503067484663,
+      "avg_set_size": 0.996319018404908,
+      "review_rate_size2": 0.0,
+      "empty_set_rate": 0.0036809815950920245
+    },
+    "alpha_0.10": {
+      "target_coverage": 0.9,
+      "q_hat": 0.29601,
+      "empirical_coverage": 0.901840490797546,
+      "avg_set_size": 0.9349693251533743,
+      "review_rate_size2": 0.0,
+      "empty_set_rate": 0.06503067484662577
+    },
+    "alpha_0.15": {
+      "target_coverage": 0.85,
+      "q_hat": 0.15871,
+      "empirical_coverage": 0.8441717791411043,
+      "avg_set_size": 0.8638036809815951,
+      "review_rate_size2": 0.0,
+      "empty_set_rate": 0.1361963190184049
+    }
+  },
+  "ood_benchmark": {
+    "n": 200,
+    "accuracy": 0.5,
+    "precision": 0.5,
+    "recall": 1.0,
+    "f1": 0.6666666666666666,
+    "roc_auc": 0.5897000000000001,
+    "pr_auc": 0.5539516673607442,
+    "brier": 0.4749363150401517,
+    "ece": 0.4835445762068491,
+    "recall_at_5pct_fpr": 0.0,
+    "per_class": {
+      "class_0_grounded": {
+        "support": 100,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "class_1_hallucinated": {
+        "support": 100,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666
+      }
+    },
+    "available": true,
+    "dataset": "pminervini/HaluEval (summarization, zero-shot cross-task)",
+    "triage": {
+      "GROUNDED": {
+        "count": 0,
+        "fraction": 0.0,
+        "pos_count": 0,
+        "neg_count": 0
+      },
+      "REVIEW": {
+        "count": 0,
+        "fraction": 0.0,
+        "pos_count": 0,
+        "neg_count": 0
+      },
+      "FLAGGED": {
+        "count": 200,
+        "fraction": 1.0,
+        "pos_count": 100,
+        "neg_count": 100
+      }
+    }
+  }
+}
