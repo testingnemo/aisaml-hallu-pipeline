@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.git/
+data/raw/
+data/processed/*.csv
+models/*.joblib
+reports/figures/*.png
+reports/batch_scored.csv
+Project-Context.md
+*.parquet
+.cache/

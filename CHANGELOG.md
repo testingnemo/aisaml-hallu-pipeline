@@ -16,3 +16,7 @@ All notable changes to this project will be documented in this file.
 - Added white-box FGSM/PGD, black-box substitute transferability, poisoning/backdoor, and adaptive text evasion evaluations.
 - Generated evaluation, calibration, robustness, and decision-boundary figures plus FP/FN error analysis.
 - Added optional OOD zero-shot check and split conformal prediction wrapper.
+- Fixed double model-loading in app/app.py default_threshold().
+- Replaced hardcoded batch output path with per-request tempfiles and added batch preview table.
+- Added question input, 3-tier HITL verdict, signal contributions, preset examples, and adaptive attack templates to Gradio UI.
+- Added pytest test suite, Makefile, pinned requirements, and .repomixignore hygiene.

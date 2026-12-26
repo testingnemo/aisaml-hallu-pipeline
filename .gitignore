@@ -8,4 +8,6 @@ data/raw/*
 !data/raw/.gitkeep
 Project-Context.md
 reports/batch_scored.csv
+.cache/
+*.parquet
 .DS_Store
